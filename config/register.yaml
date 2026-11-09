@@ -14,6 +14,29 @@
 # (scripts/execution_register.py), one card per entry with what it ran on and what it found.
 version: 1
 entries:
+  transect_response_x148:
+    kind: experiment
+    title: X-148 — observed radar response to delivered local water-table depth along the transect
+    question: Does the response per unit local depth change increase with distance into the mat?
+    status: current
+    runs_on: mac
+    code: experiments/transect_response_x148.py
+    code_ref: HEAD
+    command: PYTHONPATH=src python experiments/transect_response_x148.py
+    tickets: [X-148]
+    chains: [article-plan]
+    inputs:
+    - cube:gold/plots_pair.csv.gz
+    - cube:gold/truth_laser_hourly.csv.gz
+    - cube:silver/site_hourly.csv.gz
+    - cube:silver/plot_units.csv
+    - cube:silver/static_40m.nc
+    - hub:08_deliverables/publication_tests/C-081
+    - hub:08_deliverables/publication_tests/preregistration/X-148.yaml
+    - hub:08_deliverables/insar_full_test/protocol.yaml
+    - hub:08_deliverables/field_p6/laser_qc/interpolated.csv
+    outputs:
+    - hub:08_deliverables/publication_tests/X-148
   phase01:
     kind: phase
     title: Multi-source acquisition inventory
