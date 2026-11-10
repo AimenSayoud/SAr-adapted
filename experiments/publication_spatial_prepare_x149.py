@@ -1,6 +1,7 @@
 """X-149: validate and package frozen inputs on the Mac; no model fitting."""
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import subprocess
@@ -86,16 +87,19 @@ def daily_inputs(hub, protocol, intervals):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", choices=["v2"], default="v2")
+    version = parser.parse_args().version
     hub = require_private_hub()
     base = hub / "08_deliverables/publication_tests"
-    prereg = base / "preregistration/X-149.yaml"
+    prereg = base / "preregistration/X-149_v2.yaml"
     assert_preregistered(prereg)
     source_paths = ["experiments/publication_spatial_prepare_x149.py",
                     "src/insar_wetlands/publication_scoring.py", "src/insar_wetlands/scoring.py",
                     "src/insar_wetlands/transect_response.py", "src/insar_wetlands/fusion.py",
                     "src/insar_wetlands/paths.py", "src/insar_wetlands/cube/core.py"]
     code = committed_identity(source_paths)
-    out = base / "X-149/inputs_v1"
+    out = base / f"X-149/inputs_{version}"
     if out.exists():
         raise FileExistsError("retain frozen preparation; use an explicit versioned amendment")
     audit_path = base / "C-081/inputs_manifest.json"
@@ -147,7 +151,9 @@ def main():
                 wet = [boolean_flags(pd.Series(ds[f"drv_flag_wet_any_{side}"].values[keep])) for side in ("t1", "t2")]
                 p["state_valid"] &= wet[0].notna().to_numpy() & wet[1].notna().to_numpy()
                 p["wet"] = wet[0].fillna(False).to_numpy(bool) | wet[1].fillna(False).to_numpy(bool)
-                p["state_valid"] &= p.platforms.str.fullmatch(r"S1[AB]/S1[AB]", na=False)
+                p["weather_valid"] = p.state_valid.copy()
+                p["platform_valid"] = p.platforms.str.fullmatch(r"S1[ABC]/S1[ABC]", na=False)
+                p["state_valid"] &= p.platform_valid
                 flags = scoring.audit_pairs(p.assign(dummy=0.), truth.laser_surface_cm * 10,
                                              boolean_flags(truth.laser_ok), protocol, ["dummy"],
                                              excluded_intervals=intervals)

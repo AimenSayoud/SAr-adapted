@@ -31,9 +31,9 @@ entries:
     - cube:silver/site_hourly.csv.gz
     - cube:silver/plot_units.csv
     - hub:08_deliverables/publication_tests/C-081
-    - hub:08_deliverables/publication_tests/preregistration/X-149.yaml
+    - hub:08_deliverables/publication_tests/preregistration/X-149_v2.yaml
     outputs:
-    - hub:08_deliverables/publication_tests/X-149/inputs_v1
+    - hub:08_deliverables/publication_tests/X-149/inputs_v2
   transect_response_x148:
     kind: experiment
     title: X-148 — observed radar response to delivered local water-table depth along the transect
