@@ -14,6 +14,39 @@
 # (scripts/execution_register.py), one card per entry with what it ran on and what it found.
 version: 1
 entries:
+  temporal_fusion_x150:
+    kind: experiment
+    title: X-150 — fold-clean comparison of temporal fusion and baselines on common P6 epochs with matched protocols
+    question: Does temporal fusion improve P6 vertical increment reconstruction over single-track chains and hydrological priors on identical valid epochs under strict outer-year folds?
+    status: current
+    runs_on: mac
+    code: experiments/temporal_fusion_x150.py
+    code_ref: HEAD
+    command: PYTHONPATH=src python experiments/temporal_fusion_x150.py
+    tickets: [X-150]
+    chains: [article-plan]
+    inputs:
+    - cube:gold/plots_pair.csv.gz
+    - cube:gold/plots_acq.csv.gz
+    - cube:gold/truth_laser_hourly.csv.gz
+    - cube:gold/mat_pairs_2020_2021_ascending.nc
+    - cube:gold/mat_pairs_2020_2021_descending.nc
+    - cube:gold/mat_pairs_2022_2024_ascending.nc
+    - cube:gold/mat_pairs_2022_2024_descending.nc
+    - cube:gold/mat_pairs_2025_ascending.nc
+    - cube:gold/mat_pairs_2025_descending.nc
+    - cube:silver/site_hourly.csv.gz
+    - cube:silver/plot_units.csv
+    - hub:08_deliverables/publication_tests/C-081
+    - hub:08_deliverables/publication_tests/preregistration/X-150.yaml
+    - hub:08_deliverables/insar_full_test/protocol.yaml
+    - hub:08_deliverables/field_p6/laser_qc/interpolated.csv
+    - hub:08_deliverables/fusion_v3/wp5/validation_p6_laser.csv
+    - hub:08_deliverables/insar_full_test/v4_head_to_head/summary.csv
+    - hub:08_deliverables/insar_full_test/v4_head_to_head/winters.csv
+    - hub:08_deliverables/insar_full_test/nested_winter_x135/nested_steps.csv
+    outputs:
+    - hub:08_deliverables/publication_tests/X-150
   spatial_edge_ablation_x149:
     kind: experiment
     title: X-149 — crossed block/year predictive comparison of uniform and edge-scaled
