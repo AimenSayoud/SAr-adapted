@@ -66,7 +66,7 @@ def load_inputs(hub, prereg):
     entry = "spatial_edge_ablation_x149"
     if entry not in committed["entries"] or committed["entries"][entry] != current["entries"].get(entry):
         raise RuntimeError("scientific entry is not committed")
-    root = hub / "08_deliverables/publication_tests/X-149/inputs_v2"
+    root = hub / "08_deliverables/publication_tests/X-149/inputs_v3"
     m = json.loads((root / "manifest.json").read_text())
     if digest(prereg) != m["preregistration_sha256"]:
         raise ValueError("bundle and prospective specification differ")
@@ -155,7 +155,7 @@ def score_pair_rows(raw, predictions, eligible):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--attempt", default="run01")
+    parser.add_argument("--attempt", default="run02")
     args = parser.parse_args()
     if not hosted_colab():
         raise RuntimeError("the registered spatial scientific fit must run on hosted Colab")

@@ -19,6 +19,7 @@ from insar_wetlands import publication_scoring as scoring
 from insar_wetlands.fusion import hamon_pet
 from insar_wetlands.paths import require_private_hub
 from insar_wetlands.placement import HYP3_CONTENT_SHIFT_M
+from insar_wetlands.publication_prior import surface_training_support
 from insar_wetlands.scoring import assert_preregistered
 from insar_wetlands.transect_response import boolean_flags
 
@@ -75,8 +76,11 @@ def daily_inputs(hub, protocol, intervals):
     plots = pd.read_csv(cube / "silver/plot_units.csv").set_index("plot")
     _, lat = Transformer.from_crs(32633, 4326, always_xy=True).transform(plots.loc["P6", "E"], plots.loc["P6", "N"])
     d["pet_mm"] = hamon_pet(temp.to_numpy(float), idx.dayofyear.to_numpy(), lat)
-    blocked = scoring._interval_mask(pd.Series(idx), pd.Series(idx + pd.Timedelta("1D") - pd.Timedelta("1ns")),
-                                     [*protocol.datum_breaks, *intervals])
+    # The helper may return a RangeIndex Series after pandas comparisons.
+    # Daily flags are positional here; do not align integer and date indices.
+    blocked = np.asarray(scoring._interval_mask(
+        pd.Series(idx), pd.Series(idx + pd.Timedelta("1D") - pd.Timedelta("1ns")),
+        [*protocol.datum_breaks, *intervals]), dtype=bool)
     d["laser_valid"] = d.laser_mm.notna() & ~blocked
     d.loc[~d.laser_valid, "laser_mm"] = np.nan
     d["datum"] = protocol.datum(pd.Series(idx))
@@ -88,7 +92,7 @@ def daily_inputs(hub, protocol, intervals):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", choices=["v2"], default="v2")
+    parser.add_argument("--version", choices=["v3"], default="v3")
     version = parser.parse_args().version
     hub = require_private_hub()
     base = hub / "08_deliverables/publication_tests"
@@ -97,7 +101,8 @@ def main():
     source_paths = ["experiments/publication_spatial_prepare_x149.py",
                     "src/insar_wetlands/publication_scoring.py", "src/insar_wetlands/scoring.py",
                     "src/insar_wetlands/transect_response.py", "src/insar_wetlands/fusion.py",
-                    "src/insar_wetlands/paths.py", "src/insar_wetlands/cube/core.py"]
+                    "src/insar_wetlands/paths.py", "src/insar_wetlands/cube/core.py",
+                    "src/insar_wetlands/publication_prior.py"]
     code = committed_identity(source_paths)
     out = base / f"X-149/inputs_{version}"
     if out.exists():
@@ -119,6 +124,10 @@ def main():
     fill = pd.read_csv(hub / "08_deliverables/field_p6/laser_qc/interpolated.csv")
     intervals = list(zip(fill.start, fill.end))
     daily, truth = daily_inputs(hub, protocol, intervals)
+    support = {year: surface_training_support(daily, year) for year in (2021, 2022, 2023, 2024, 2025)}
+    for year, count in support.items():
+        if count["safe_changes"] < 30 or count["ou_days"] < 60:
+            raise ValueError(f"pre-fit calibration support failed for {year}: {count}")
     geo = pd.read_csv(base / "C-081/pair_geometry.csv").drop_duplicates(["period", "track", "pair"])
     geo = geo.set_index(["period", "track", "pair"])
     arrays = {k: [] for k in ("unw", "coh", "up", "conncomp")}
@@ -192,6 +201,9 @@ def main():
     np.savez_compressed(out / "radar.npz", **combined)
     manifest = {"ticket": "X-149", "stage": "input preparation only; no fitted outcome",
                 "created_utc": datetime.now(timezone.utc).isoformat(), "code_commit": code,
+                "preparation_version": version,
+                "qa_correction": "Explicit positional daily interval mask; original v1/v2 exports retained.",
+                "surface_training_support": support,
                 "source_hashes": [{"path": p, "sha256": digest(REPO / p)} for p in source_paths],
                 "preregistration_sha256": digest(prereg), "audit_sha256": digest(audit_path),
                 "verified_frozen_inputs": checked, "p6_pixel": int(np.flatnonzero(p6)[0]),

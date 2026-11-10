@@ -6,6 +6,18 @@ import pandas as pd
 from scipy.optimize import lsq_linear, minimize_scalar
 
 
+def surface_training_support(daily, excluded_year):
+    """Count fixed calibration eligibility without fitting any coefficient."""
+    d = daily
+    valid = ((d.index.year != excluded_year) & d.laser_valid.to_numpy(bool)
+             & np.isfinite(d.wtd_cm.to_numpy(float)))
+    keep = (valid[:-6] & valid[6:]
+            & (d.segment.to_numpy()[:-6] == d.segment.to_numpy()[6:])
+            & (d.index.year[:-6] == d.index.year[6:]))
+    sizes = d[valid].groupby("segment").size()
+    return {"safe_changes": int(keep.sum()), "ou_days": int(sizes[sizes >= 8].sum())}
+
+
 def fit_water_driver(daily, excluded_year):
     """Bounded daily bucket; no held-year state enters fit/floor/initialisation."""
     d = daily
