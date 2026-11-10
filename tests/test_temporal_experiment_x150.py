@@ -144,9 +144,10 @@ def test_reconciliation_and_report_rendering_on_synthetic_hub(tmp_path):
                 "estimate": "v3_smoother",
                 "from": "2023-10-15T00:00:00Z",
                 "to": "2024-04-20T00:00:00Z",
-                "truth_change_mm": 10.0,
-                "estimate_change_mm": 12.0,
+                "laser_change_mm": 10.0,
+                "insar_change_mm": 12.0,
                 "difference_mm": 2.0,
+                "same_segment": True,
             }
         ]
     ).to_csv(hub / "08_deliverables/insar_full_test/v4_head_to_head/winters.csv", index=False)
@@ -157,9 +158,14 @@ def test_reconciliation_and_report_rendering_on_synthetic_hub(tmp_path):
                 "track": "ascending",
                 "role": "nested choice",
                 "estimate": "v4",
-                "laser_step_mm": 10.0,
-                "est_step_mm": 11.0,
-                "error_mm": 1.0,
+                "winter": "2023/24",
+                "from": "2023-10-15",
+                "to": "2024-04-20",
+                "laser_change_mm": 10.0,
+                "insar_change_mm": 11.0,
+                "difference_mm": 1.0,
+                "same_segment": True,
+                "abs_error_mm": 1.0,
             }
         ]
     ).to_csv(hub / "08_deliverables/insar_full_test/nested_winter_x135/nested_steps.csv", index=False)

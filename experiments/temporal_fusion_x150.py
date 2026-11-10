@@ -594,29 +594,29 @@ def build_winter_and_estimand_reconciliation(
                 "to": str(r.to_dt),
                 "scorable_under_current_datum_rule": bool(r.current_protocol_same_datum),
                 "datum_status": r.current_protocol_datum_note,
-                "historical_truth_change_mm": float(r.truth_change_mm),
-                "historical_estimate_change_mm": float(r.estimate_change_mm),
+                "historical_truth_change_mm": float(r.laser_change_mm),
+                "historical_estimate_change_mm": float(r.insar_change_mm),
                 "historical_difference_mm": float(r.difference_mm),
             }
         )
-    for r in x135_w[x135_w.role == "nested choice"].itertuples(index=False):
+    for _, r in x135_w[x135_w.role == "nested choice"].iterrows():
         winter_rows.append(
             {
                 "source": "historical_nested_x135",
-                "winter": r.outer_winter,
-                "track": r.track,
-                "estimate": f"nested_choice ({r.estimate})",
-                "from": "outer_winter_autumn",
-                "to": "outer_winter_spring",
-                "scorable_under_current_datum_rule": r.outer_winter != "2023/24",
+                "winter": r["outer_winter"],
+                "track": r["track"],
+                "estimate": f"nested_choice ({r['estimate']})",
+                "from": str(r["from"]),
+                "to": str(r["to"]),
+                "scorable_under_current_datum_rule": r["outer_winter"] != "2023/24",
                 "datum_status": (
                     "crosses April 2024 break in current protocol; X-147 audited break adjustment"
-                    if r.outer_winter == "2023/24"
+                    if r["outer_winter"] == "2023/24"
                     else "within single laser datum"
                 ),
-                "historical_truth_change_mm": float(r.laser_step_mm),
-                "historical_estimate_change_mm": float(r.est_step_mm),
-                "historical_difference_mm": float(r.error_mm),
+                "historical_truth_change_mm": float(r["laser_change_mm"]),
+                "historical_estimate_change_mm": float(r["insar_change_mm"]),
+                "historical_difference_mm": float(r["difference_mm"]),
             }
         )
     if not level_winters.empty:
@@ -819,7 +819,7 @@ table{{border-collapse:collapse;font-size:13px;white-space:nowrap}}td,th{{paddin
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--attempt", default="run02")
+    parser.add_argument("--attempt", default="run03")
     args = parser.parse_args()
     if not args.attempt.isalnum():
         raise ValueError("attempt must be alphanumeric")
