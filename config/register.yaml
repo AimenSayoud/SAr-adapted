@@ -14,6 +14,24 @@
 # (scripts/execution_register.py), one card per entry with what it ran on and what it found.
 version: 1
 entries:
+  spatial_edge_ablation_x149:
+    kind: experiment
+    title: X-149 — crossed block/year predictive comparison of uniform and edge-scaled
+      raft reconstruction
+    status: current
+    runs_on: colab
+    code: experiments/spatial_edge_ablation_x149.py
+    code_ref: HEAD
+    command: PYTHONPATH=src python tools/run_private_colab.py spatial_edge_ablation_x149
+    tickets:
+    - X-149
+    chains:
+    - article-plan
+    inputs:
+    - hub:08_deliverables/publication_tests/X-149/inputs_v2
+    - hub:08_deliverables/publication_tests/preregistration/X-149_v2.yaml
+    outputs:
+    - hub:08_deliverables/publication_tests/X-149/run01
   publication_spatial_prepare_x149:
     kind: pipeline
     title: X-149 — prepare a typed and hashed private spatial-reconstruction input bundle

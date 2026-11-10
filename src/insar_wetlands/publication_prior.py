@@ -31,7 +31,8 @@ def fit_water_driver(daily, excluded_year):
     forcing = pd.Series(np.where(np.isfinite(w), w, simulated), index=d.index)
     par = {"rain": float(a), "pet": float(b), "drainage": float(c), "intercept": float(k),
            "floor_cm": floor, "initial_time": str(d.index[first]), "initial_cm": float(w[first]),
-           "training_changes": int(use.sum()), "excluded_year": int(excluded_year)}
+           "training_changes": int(use.sum()), "excluded_year": int(excluded_year),
+           "training_water_years": sorted(map(int, set(d.index[valid].year)))}
     return forcing, pd.Series(simulated, index=d.index), par
 
 
@@ -78,4 +79,5 @@ def fit_surface_prior(daily, excluded_year):
         raise ValueError("OU calibration did not converge")
     return {"g_mm_per_cm": g, "tau_days": float(np.exp(fit.x)),
             "sigma_r_mm": profile(fit.x, True), "training_changes": int(keep.sum()),
-            "training_ou_days": n, "training_segments": len(segments), "excluded_year": int(excluded_year)}
+            "training_ou_days": n, "training_segments": len(segments), "excluded_year": int(excluded_year),
+            "training_laser_years": sorted(map(int, set(d.index[valid].year)))}
