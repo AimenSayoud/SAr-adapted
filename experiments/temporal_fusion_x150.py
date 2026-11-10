@@ -575,7 +575,7 @@ def build_winter_and_estimand_reconciliation(
     v4_w["to_dt"] = pd.to_datetime(v4_w["to"], utc=True)
     d_from = protocol.datum(v4_w.from_dt)
     d_to = protocol.datum(v4_w.to_dt)
-    v4_w["current_protocol_same_datum"] = (d_from == d_to).to_numpy(bool)
+    v4_w["current_protocol_same_datum"] = np.asarray(d_from == d_to, dtype=bool)
     v4_w["current_protocol_datum_note"] = np.where(
         v4_w.current_protocol_same_datum,
         "within single laser datum",
@@ -819,7 +819,7 @@ table{{border-collapse:collapse;font-size:13px;white-space:nowrap}}td,th{{paddin
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--attempt", default="run01")
+    parser.add_argument("--attempt", default="run02")
     args = parser.parse_args()
     if not args.attempt.isalnum():
         raise ValueError("attempt must be alphanumeric")

@@ -16,8 +16,10 @@ spec = importlib.util.spec_from_file_location(
 X = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(X)
 SMOOTHER_CANDIDATES = X.SMOOTHER_CANDIDATES
+build_winter_and_estimand_reconciliation = X.build_winter_and_estimand_reconciliation
 compute_posterior_coverage = X.compute_posterior_coverage
 run_regime_year = X.run_regime_year
+write_outputs_and_report = X.write_outputs_and_report
 
 
 def test_run_regime_year_preserves_original_pair_index_for_detectability_mapping():
@@ -126,3 +128,141 @@ def test_compute_posterior_coverage_known_answers():
     assert inc_cov.within_2sd == 1.0
     assert lev_cov.within_1sd == 1.0
     assert lev_cov.n == 6
+
+
+def test_reconciliation_and_report_rendering_on_synthetic_hub(tmp_path):
+    hub = tmp_path / "hub"
+    (hub / "08_deliverables/insar_full_test/v4_head_to_head").mkdir(parents=True)
+    (hub / "08_deliverables/insar_full_test/nested_winter_x135").mkdir(parents=True)
+    (hub / "08_deliverables/fusion_v3/wp5").mkdir(parents=True)
+
+    pd.DataFrame(
+        [
+            {
+                "winter": "2023/24",
+                "track": "ascending",
+                "estimate": "v3_smoother",
+                "from": "2023-10-15T00:00:00Z",
+                "to": "2024-04-20T00:00:00Z",
+                "truth_change_mm": 10.0,
+                "estimate_change_mm": 12.0,
+                "difference_mm": 2.0,
+            }
+        ]
+    ).to_csv(hub / "08_deliverables/insar_full_test/v4_head_to_head/winters.csv", index=False)
+    pd.DataFrame(
+        [
+            {
+                "outer_winter": "2023/24",
+                "track": "ascending",
+                "role": "nested choice",
+                "estimate": "v4",
+                "laser_step_mm": 10.0,
+                "est_step_mm": 11.0,
+                "error_mm": 1.0,
+            }
+        ]
+    ).to_csv(hub / "08_deliverables/insar_full_test/nested_winter_x135/nested_steps.csv", index=False)
+    pd.DataFrame(
+        [
+            {
+                "year": "2021",
+                "estimate": "h_v3_mm",
+                "variant": "v3_full",
+                "n_dates": 40,
+                "rmse_mm": 15.0,
+            }
+        ]
+    ).to_csv(hub / "08_deliverables/fusion_v3/wp5/validation_p6_laser.csv", index=False)
+    pd.DataFrame(
+        [
+            {
+                "track": "ascending",
+                "estimate": "v3_smoother",
+                "season_rmse_median_mm": 16.0,
+                "winter_steps": 4,
+            }
+        ]
+    ).to_csv(hub / "08_deliverables/insar_full_test/v4_head_to_head/summary.csv", index=False)
+
+    protocol = Protocol(
+        datum_breaks=[
+            (pd.Timestamp("2024-04-08T00:00:00Z"), pd.Timestamp("2024-04-16T23:59:59Z"))
+        ]
+    )
+    level_winters = pd.DataFrame(
+        [
+            {
+                "winter": "2023/24",
+                "track": "ascending",
+                "estimate": "v3_point_smoother",
+                "from": "2023-10-15T00:00:00Z",
+                "to": "2024-04-20T00:00:00Z",
+                "scorable": False,
+                "reason": "crosses datum break",
+                "truth_change_mm": np.nan,
+                "estimate_change_mm": np.nan,
+                "difference_mm": np.nan,
+            }
+        ]
+    )
+    primary_summary = pd.DataFrame(
+        [
+            {
+                "regime": "fixed_revisit",
+                "comparison": "primary_2021_2025",
+                "block_days": 28,
+                "track": "ascending",
+                "comparator": "chain",
+                "candidate": "v3_point_smoother",
+                "common_pairs": 62,
+                "rmse_comparator_mm": 14.0,
+                "rmse_candidate_mm": 11.0,
+                "gain_mm": 3.0,
+                "ci_low": 1.0,
+                "ci_high": 5.0,
+            }
+        ]
+    )
+    winter_df, reconcile_df = build_winter_and_estimand_reconciliation(
+        hub, protocol, level_winters, primary_summary
+    )
+    assert len(winter_df) == 3
+    assert not bool(winter_df.iloc[0].scorable_under_current_datum_rule)
+    assert set(reconcile_df.experiment) == {
+        "X-078 (original v3 WP5)",
+        "X-119 (v4 head-to-head)",
+        "X-150 (fold-clean matched support)",
+    }
+
+    out = tmp_path / "out"
+    out.mkdir()
+    inc_df = pd.DataFrame(
+        [
+            {
+                "regime": "fixed_revisit",
+                "support": "common",
+                "scope": "year_2021",
+                "estimate": "chain",
+                "track": "ascending",
+                "rmse_increments_mm": 14.0,
+            }
+        ]
+    )
+    lev_df = pd.DataFrame([{"regime": "fixed_revisit", "estimate": "chain", "rmse_level_mm": 20.0}])
+    cov_df = pd.DataFrame([{"regime": "fixed_revisit", "candidate": "v3_point_smoother", "within_1sd": 0.7}])
+    write_outputs_and_report(
+        out,
+        pd.DataFrame(),
+        primary_summary,
+        inc_df,
+        lev_df,
+        cov_df,
+        winter_df,
+        reconcile_df,
+        {"interpretation": "Synthetic test interpretation."},
+    )
+    assert (out / "temporal_fusion.png").is_file()
+    assert (out / "README.md").is_file()
+    assert (out / "Review.html").is_file()
+
