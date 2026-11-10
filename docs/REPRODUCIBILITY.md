@@ -12,12 +12,32 @@ The supported installation is a source checkout with `pip install -e ".[dev]"`.
 Configuration and the execution register are resolved relative to that checkout;
 a standalone wheel deployment is not currently supported.
 
-## Synthetic example
+## Synthetic examples
 
-Run `make demo` from the repository root. The example creates 30 synthetic epochs
-and scores the 29 increments. The perfect estimate prints slope `1.000` and RMSE
-`0.000 mm`; halving the increments prints slope `0.500` with nonzero error.
-It demonstrates the metric, not measured performance at Rzecin, and writes no files.
+Run `make demo` from the repository root. It executes two deterministic,
+file-free demonstrations without station data:
+
+1. `examples/synthetic_scoring.py`: creates 30 synthetic epochs and scores the 29
+   increments (`slope = 1.000`, `RMSE = 0.000 mm` for a perfect estimate;
+   `slope = 0.500` when increments are halved).
+2. `examples/synthetic_temporal_spatial.py`: runs the combined temporal-fusion
+   and spatial-edge recovery suite on synthetic data with known parameters:
+   - outer-year calibration of the bounded water-storage bucket (`fit_water_driver`),
+     coupled surface/OU prior (`fit_surface_prior`), and zero-hydrology OU ablation
+     (`fit_zero_hydro_ou`),
+   - sparse precision smoothing (`smooth_point_increments`) verified against
+     dense covariance-domain Gaussian conditioning to machine precision, plus
+     paired block-bootstrap comparisons (`paired_temporal_intervals`),
+   - transect hydrological interaction (`fit_response`, `joint_bootstrap`) and
+     out-of-block spatial reconstruction (`geometric_masks`, `fit_shape`,
+     `reconstruct`, `paired_intervals`) under both a planted edge gradient
+     (`b_true = 0.45`, where the edge model recovers the gradient and reduces
+     withheld-block RMSE) and a uniform spatial null (`b_true = 0.00`, where
+     the uniform model shows no spurious edge gain).
+
+These examples demonstrate mathematical and algorithmic recovery under known
+synthetic data-generating processes; they do not establish measured field
+accuracy at Rzecin.
 
 ## Private study workspace
 
@@ -46,6 +66,15 @@ contains:
 
 Use `make list` and inspect the entry's `inputs`, `outputs`, `code_ref` and
 `runs_on` in `config/register.yaml` before running `make run E=<entry>`.
+In particular, the registered publication validation suite runs via:
+
+```bash
+make run E=transect_response_x148
+make run E=publication_spatial_prepare_x149
+make run E=spatial_edge_ablation_x149
+make run E=temporal_fusion_x150
+```
+
 Registered commands declaring private `hub:` outputs refuse to start without an
 existing external workspace. The shared `deliverable_dir` helper enforces the
 same boundary. Older scripts can still be invoked directly with Python; use the

@@ -12,6 +12,10 @@ inputs alone. See [data requirements](REPRODUCIBILITY.md).
 | Coregister the SLC pilot | `slc_cslc_x101` | finished / colab | Earthdata, cloud SAR environment and study geometry |
 | Score the baseline chain | `baseline_x099` | current / mac | Private cube, truth, parameters and pre-registration |
 | Compare short pairs with the laser | `field_p6_short_pairs_x065` | finished / mac | Private truth and radar inputs |
+| Evaluate transect radar–WTD response | `transect_response_x148` | current / mac | Private cube, recovered pair geometry, truth and pre-registration |
+| Prepare spatial ablation inputs | `publication_spatial_prepare_x149` | current / mac | Private cube, raw field delivery, laser QC and pre-registration |
+| Run withheld-block spatial edge ablation | `spatial_edge_ablation_x149` | current / colab | Prepared spatial package (`inputs_v3`) and pre-registration |
+| Compare matched-support temporal fusion | `temporal_fusion_x150` | current / mac | Private cube, recovered pair geometry, truth and pre-registration |
 | Evaluate winter model selection | `nested_winter_x135` | finished / mac | Private frozen study artifacts and truth |
 | Inspect laser datum/fill sensitivity | `laser_qc_x147` | current / mac | Private laser record and study artifacts |
 | Analyze spatial timing | `p6_motion_footprint_x133` | current / mac | Private study inputs |

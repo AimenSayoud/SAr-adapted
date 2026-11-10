@@ -30,7 +30,43 @@ private project ledger.
    - Coregistered single-look complex (`CSLC`) persistent scatterers, SHP adaptive multilooking, and EVD phase linking (`slc_stats.py`, `experiments/slc_*`).
    - Moisture-phase / closure bias models (`phase_bias.py`, `phase_sim.py`, `experiments/bias_correction_x085.py`, `experiments/closure_x143.py`).
    - Consecutive 6-day chains and nested weather-driven winter re-levelling (`spams.py`, `v4.py`, `experiments/nested_winter_x135.py`).
+   - Validation-led physically informed temporal and spatial reconstruction (`publication_scoring.py`, `publication_prior.py`, `transect_response.py`, `spatial_raft.py`, `spatial_scores.py`, `temporal_fusion_x150.py`).
 
 5. **Execution Register (`config/register.yaml`, `src/insar_wetlands/register.py`)**
    - Declares every pipeline, experiment, input, output, and git code reference.
    - Validated automatically via `make check` (`python -m insar_wetlands.register check`).
+
+---
+
+## 2. Publication Validation & Reconstruction Formulation
+
+The publication validation suite separates datum-safe evaluation, fold-isolated physical priors, point temporal smoothing, transect hydrological association, and spatially withheld block reconstruction:
+
+1. **Datum-Safe Pair and Connected-Span Scoring (`src/insar_wetlands/publication_scoring.py`)**
+   - Requires an explicit `Protocol` (`config/protocol.yaml`) with documented sensor datum-break windows and hourly endpoint matching without interpolation.
+   - Any interferogram or connected span crossing a datum break or supplied filled truth interval is excluded (`d(t_1) = d(t_2)`).
+   - Vertical projection uses pair-specific look geometry $y_k = \Delta d_{\text{LOS},k} / u_{\text{LOS},k}$, with quarter-wave ambiguity diagnostic $|y_k - \Delta h_{\text{laser},k}| < \lambda / (4 \cdot 2 u_{\text{LOS},k})$.
+   - Reports both native candidate support and exact common pair support across compared candidates.
+
+2. **Fold-Isolated Water-Storage Bucket and Ornstein–Uhlenbeck Surface Prior (`src/insar_wetlands/publication_prior.py`)**
+   - For each held-out evaluation year $y$, a bounded daily meteorological bucket is calibrated strictly on training years $t \notin y$:
+     $$W_{\text{sim}}(t+1) = \max\!\bigl(W_{\min},\; W_{\text{sim}}(t) + a P_t - b\,\text{PET}_t - c W_{\text{sim}}(t) + k\bigr), \quad a,b \ge 0,\; c \in [0,1].$$
+   - The vertical hydro-mechanical slope $g_y$ ($\text{mm}\,\text{cm}^{-1}$) is estimated through the origin on safe 6-day training increments, and the stationary Ornstein–Uhlenbeck (OU) residual parameters $(\tau_y, \sigma_{r,y})$ are profiled across valid training segments:
+     $$m(t) = g_y W(t), \qquad C_r(t_i, t_j) = \sigma_{r,y}^2 \exp\!\left(-\frac{|t_j - t_i|}{\tau_y}\right).$$
+   - For the no-hydrology ablation (`g = 0`), `fit_zero_hydro_ou` profiles $(\tau_{0,y}, \sigma_{r0,y})$ directly on demeaned training laser segments.
+
+3. **Precision-Matrix Temporal Point Smoother (`src/insar_wetlands/temporal_fusion_x150.py`)**
+   - Given acquisition nodes $t_0 < \dots < t_{N-1}$ with sparse OU precision $Q = C_r^{-1}$, incidence matrix $D \in \{-1, 0, +1\}^{M \times N}$ mapping pairs $k = (i_k, j_k)$ to node differences, and diagonal observation precision $W = \text{diag}(1 / \sigma_{\text{vert},k}^2)$, the posterior residual mean $\hat{r}$ and covariance $\Sigma$ solve:
+     $$P = Q + D^\top W D, \qquad P \hat{r} = D^\top W \bigl(y_{\text{vert}} - D m\bigr), \qquad \Sigma = P^{-1}.$$
+   - Posterior node levels are $\hat{h} = m + \hat{r}$, posterior pair increments are $\Delta \hat{h}_k = \hat{h}_{j_k} - \hat{h}_{i_k}$, and exact posterior increment variances are $\text{Var}(\Delta \hat{h}_k) = \Sigma_{j_k j_k} + \Sigma_{i_k i_k} - 2\Sigma_{i_k j_k}$.
+   - Base vertical noise $\sigma_{\text{base},k} = \sigma_{\text{LOS},y}(\Delta t_k, \text{state}_k) / u_{\text{LOS},k}$ is calibrated on stable-ground Cramer–Rao residuals outside year $y$; detectability weighting sets $\sigma_{\text{vert},k} = \sigma_{\text{base},k} / \max(p_{\text{detect},y,k}, 0.05)$ using a fold-local logistic classifier (`fit_detectability_model`).
+
+4. **Transect Hydrological Association (`src/insar_wetlands/transect_response.py`, `experiments/transect_response_x148.py`)**
+   - Tests whether referenced vertical radar increments vary with local water-table change $\Delta\text{WTD}_{u,k}$ and distance-from-border basis $z_u = 1 - \exp(-d_u / 65\text{ m})$ across radar units $u \in \{\text{P1},\dots,\text{P7},\text{P8\_P9}\}$:
+     $$y_{u,k} = \alpha_u + \bigl(b_0 + b_{\text{depth}} z_u\bigr)\Delta\text{WTD}_{u,k} + \varepsilon_{u,k}.$$
+   - Inference uses 2,000 joint calendar-block bootstrap draws (`joint_bootstrap`) resampled simultaneously across tracks and units.
+
+5. **Withheld-Block Spatial Raft versus Edge-Taper Ablation (`src/insar_wetlands/spatial_raft.py`, `src/insar_wetlands/spatial_scores.py`, `experiments/spatial_edge_ablation_x149.py`)**
+   - For each 5×5-cell target block $b$ and held-out year $y$, training mat cells exclude block $b$ plus a Chebyshev buffer ($1$ cell primary, $2$ cells sensitivity):
+     $$\Delta \hat{h}_{k,c}^{\text{uniform}} = \Delta \hat{c}_{-b}(k), \qquad \Delta \hat{h}_{k,c}^{\text{edge}} = \Delta \hat{c}_{-b}(k)\bigl[1 + b_{-b,-y}(z_c - z_{\text{ref},-b})\bigr],$$
+     where $\Delta \hat{c}_{-b}(k)$ is the OU-smoothed out-of-block mat median increment and $b_{-b,-y}$ is fitted on out-of-block, out-of-year training pairs.

@@ -40,6 +40,7 @@ public-check:
 
 demo:
 	@$(RUN) examples/synthetic_scoring.py
+	@$(RUN) examples/synthetic_temporal_spatial.py
 
 presentation:
 	@$(RUN) scripts/build_presentation_figures.py

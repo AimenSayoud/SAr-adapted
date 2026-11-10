@@ -6,7 +6,10 @@ Study figures and tables map to entries in `config/register.yaml`. These scripts
 |---|---|
 | **Data Cube (`raw → silver → gold`)** | `pipelines/cube_build.py`, `src/insar_wetlands/cube/{sources,build,gold,schema}.py` |
 | **Sub-cell grid placement (`HyP3` & `RTC`)** | `src/insar_wetlands/placement.py`, `experiments/hyp3_half_cell_refine_x120.py`, `experiments/rtc_placement_x122.py`, `experiments/hyp3_smoothing_check_x124.py` |
-| **Laser QC, snow-evidence mask & datum steps** | `src/insar_wetlands/field.py`, `experiments/field_p6_laser_qc.py`, `experiments/laser_frost_rule_x129.py`, `experiments/reread_laser_rule_x130.py`, `experiments/laser_qc_x147.py` |
+| **Laser QC, snow-evidence mask & datum steps** | `src/insar_wetlands/field.py`, `src/insar_wetlands/publication_scoring.py`, `experiments/field_p6_laser_qc.py`, `experiments/laser_frost_rule_x129.py`, `experiments/reread_laser_rule_x130.py`, `experiments/laser_qc_x147.py` |
+| **Matched-support temporal fusion & ablations (`X-150`)** | `src/insar_wetlands/temporal_fusion_x150.py`, `src/insar_wetlands/publication_prior.py`, `src/insar_wetlands/publication_scoring.py`, `experiments/temporal_fusion_x150.py` |
+| **Transect radar–WTD association (`X-148`)** | `src/insar_wetlands/transect_response.py`, `experiments/transect_response_x148.py` |
+| **Withheld-block spatial edge vs uniform raft ablation (`X-149`)** | `src/insar_wetlands/spatial_raft.py`, `src/insar_wetlands/spatial_scores.py`, `experiments/publication_spatial_prepare_x149.py`, `experiments/spatial_edge_ablation_x149.py` |
 | **Graphical Abstract** | `experiments/article_graphical_abstract.py` |
 | **Fig. 1** (Site, CIR orthophoto, transect & radar geometry) | `experiments/article_fig_f1.py` |
 | **Fig. 2** (Floating-mat hydro-mechanical motion & woody cover) | `experiments/article_fig_f2.py`, `experiments/buoyancy_x145.py`, `experiments/landcover_coherence_x132.py` |

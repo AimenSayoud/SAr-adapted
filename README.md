@@ -13,8 +13,8 @@ separately; they are not included in this checkout.
 
 ## Start here
 
-- [Synthetic scoring example](examples/synthetic_scoring.py): run without field data.
-- [Architecture](docs/ARCHITECTURE.md): the library and processing layers.
+- [Synthetic scoring example](examples/synthetic_scoring.py) and [combined temporal-spatial recovery example](examples/synthetic_temporal_spatial.py): run without field data.
+- [Architecture](docs/ARCHITECTURE.md): the library, reconstruction equations and processing layers.
 - [Reproduction and data requirements](docs/REPRODUCIBILITY.md): what runs publicly and what needs study inputs.
 - [Study entry points](docs/ENTRY_POINTS.md) and [figure/table map](docs/MANUSCRIPT_MAP.md).
 - [Evaluation protocol](config/protocol.yaml) and [citation metadata](CITATION.cff).
