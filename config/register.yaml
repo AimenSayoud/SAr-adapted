@@ -49,17 +49,14 @@ entries:
     - hub:08_deliverables/publication_tests/X-150
   spatial_edge_ablation_x149:
     kind: experiment
-    title: X-149 — crossed block/year predictive comparison of uniform and edge-scaled
-      raft reconstruction
+    title: X-149 — crossed block/year predictive comparison of uniform and edge-scaled raft reconstruction
     status: current
     runs_on: colab
     code: experiments/spatial_edge_ablation_x149.py
     code_ref: HEAD
     command: PYTHONPATH=src python tools/run_private_colab.py spatial_edge_ablation_x149
-    tickets:
-    - X-149
-    chains:
-    - article-plan
+    tickets: [X-149]
+    chains: [article-plan]
     inputs:
     - hub:08_deliverables/publication_tests/X-149/inputs_v3
     - hub:08_deliverables/publication_tests/preregistration/X-149_v2.yaml
@@ -73,10 +70,8 @@ entries:
     code: experiments/publication_spatial_prepare_x149.py
     code_ref: HEAD
     command: PYTHONPATH=src python experiments/publication_spatial_prepare_x149.py
-    tickets:
-    - X-149
-    chains:
-    - article-plan
+    tickets: [X-149]
+    chains: [article-plan]
     inputs:
     - cube:gold
     - cube:silver/site_hourly.csv.gz
@@ -85,6 +80,21 @@ entries:
     - hub:08_deliverables/publication_tests/preregistration/X-149_v2.yaml
     outputs:
     - hub:08_deliverables/publication_tests/X-149/inputs_v3
+  article_figure_batches:
+    kind: pipeline
+    title: Publication redraws from frozen transect and ambiguity tables
+    status: current
+    runs_on: mac
+    code: experiments/article_figure_batches.py
+    code_ref: HEAD
+    command: PYTHONPATH=src python experiments/article_figure_batches.py
+    tickets: [C-083]
+    chains: [article-plan]
+    inputs:
+    - hub:08_deliverables/publication_tests/X-148/run01
+    - hub:08_deliverables/article_plan/tables/f6_span_exceedance.csv
+    outputs:
+    - hub:08_deliverables/article_plan/figures/revision_2026-11-09
   transect_response_x148:
     kind: experiment
     title: X-148 — observed radar response to delivered local water-table depth along the transect

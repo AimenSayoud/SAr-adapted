@@ -11,7 +11,7 @@ surface's wetness. An inset projects the vertical rise d on the line of sight at
 long pairs lose it (why: c), winter pairs are still made. Bottom: a sketch of the level — the chain of consecutive
 pairs keeps close to it through the season; across the winter it loses the level, in the part the laser cannot judge (X-146, R6 M1;
 the band widens), so the level has to be re-set from outside the radar (§6: from the weather), itself with an error. (c) Why the
-longer pairs lose it: a pair's phase gives the line-of-sight change only within ±λ/4 and wraps beyond it (X-127: the
+principal-phase ambiguity: the signed principal phase maps to ±λ/4 and wraps beyond it unless cycle information is supplied (X-127: the
 loss is consistent with that ambiguity and the noise of two pairs); shaded beyond ±λ/4 as in Fig. 4. Labels since R5
 m10: the radar is C-band VV/VH, which records no HH, where double bounce is strongest. Briefs in the hub ``article_plan/figures/briefs/F3.md``.
 Writes only to the hub ``08_deliverables/article_plan/figures/final/``.
@@ -202,9 +202,9 @@ def panel_pairs(ax, lv) -> None:
         arc(i, i + 5, LOST, ls=dash, lw=1.0)
     ax.text(t[1] + 6, 0.5, "consecutive pairs:\nfollow the motion", ha="center", va="bottom", fontsize=7,
             color=fs.CLASS["mat"], linespacing=1.1)
-    ax.text((t[5] + t[8]) / 2, 0.86, "skip one:\nlose it", ha="center", va="bottom", fontsize=7, color=LOST,
+    ax.text((t[5] + t[8]) / 2, 0.86, "skip one:\nless reliable", ha="center", va="bottom", fontsize=7, color=LOST,
             linespacing=1.1)
-    ax.text((t[11] + t[17]) / 2, 1.5, "long pairs: lose it (why: c)", ha="center", va="bottom", fontsize=7,
+    ax.text((t[11] + t[17]) / 2, 1.5, "long pairs: less reliable", ha="center", va="bottom", fontsize=7,
             color=LOST)
     ax.text(sum(WINTER) / 2, 0.5, "winter: pairs still made,\nbut snow and frost", ha="center", va="bottom",
             fontsize=7, color=fs.MUTED, linespacing=1.1)
@@ -271,9 +271,9 @@ def panel_wrap(ax) -> None:
                                                         shrinkA=2, shrinkB=2))
     ax.plot([xe], [xe], "o", ms=3.5, mfc="white", mec=LOST, mew=0.9, zorder=3)
     ax.plot([xe], [ye], "o", ms=3.5, color=LOST, zorder=3)
-    ax.text(lim - 0.05 * Q, -1.75 * Q, "beyond λ/4:\nwrong size\nand sign", ha="right", va="center", fontsize=7,
+    ax.text(lim - 0.05 * Q, -1.75 * Q, "unresolved cycle:\nwrapped estimate", ha="right", va="center", fontsize=7,
             color=LOST, linespacing=1.05)
-    ax.text(-0.3 * Q, -1.9 * Q, "within ±λ/4:\nfollows 1:1", ha="center", va="center", fontsize=7, color=fs.INK,
+    ax.text(-0.3 * Q, -1.9 * Q, "within ±λ/4", ha="center", va="center", fontsize=7, color=fs.INK,
             linespacing=1.05)
     ax.text(-lim + 0.1 * Q, lim - 0.1 * Q, f"λ/4 ≈ {Q:.0f} mm\n(C-band)", ha="left", va="top", fontsize=7,
             color=fs.MUTED, linespacing=1.1)
@@ -283,7 +283,7 @@ def panel_wrap(ax) -> None:
     ax.set_xlim(-lim, lim), ax.set_ylim(-lim, lim)
     ax.set_aspect("equal")
     ax.set_xlabel("true change between the dates\n(line of sight)", fontsize=7, linespacing=1.1)
-    ax.set_ylabel("what the pair's phase gives", fontsize=7)
+    ax.set_ylabel("principal phase converted to LOS", fontsize=7)
     ax.tick_params(labelsize=7)
 
 
