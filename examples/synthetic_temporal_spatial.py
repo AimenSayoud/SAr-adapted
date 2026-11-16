@@ -161,6 +161,8 @@ def _synthetic_daily_and_temporal(seed: int = 1729) -> dict:
         pool_years=True,
     )
     return {
+        "seed": int(seed),
+        "test_year": int(test_year),
         "g_true": g_true,
         "g_recovered": float(surface_fit["g_mm_per_cm"]),
         "tau_recovered": float(surface_fit["tau_days"]),
@@ -279,6 +281,7 @@ def _synthetic_transect_and_spatial(b_true: float, seed: int = 1729) -> dict:
     )
     row = spatial_summary.iloc[0].to_dict()
     return {
+        "seed": int(seed),
         "b_true": b_true,
         "transect_b_depth": float(asc_fit["b_depth"]),
         "transect_ci_low": float(boot_summary.loc[boot_summary.track == "ascending", "ci_low"].iloc[0]),
@@ -309,7 +312,7 @@ def run_synthetic_bundle() -> dict:
 def main() -> None:
     bundle = run_synthetic_bundle()
     t = bundle["temporal"]
-    print("=== 1. Synthetic temporal fusion recovery (held-out year 2022) ===")
+    print(f"=== 1. Synthetic temporal fusion recovery (held-out year {t['test_year']}) ===")
     print(
         f"Planted g={t['g_true']:.3f}, recovered training-only g={t['g_recovered']:.3f}, "
         f"water-bucket correlation={t['water_corr']:.3f}, "
@@ -325,13 +328,13 @@ def main() -> None:
         )
 
     print("\n=== 2. Synthetic transect & spatial block ablation recovery ===")
-    for label, key in (
-        ("Planted edge gradient (b_true = 0.45)", "spatial_edge_planted"),
-        ("Uniform spatial null  (b_true = 0.00)", "spatial_uniform_null"),
+    for desc, key in (
+        ("Planted edge gradient", "spatial_edge_planted"),
+        ("Uniform spatial null", "spatial_uniform_null"),
     ):
         s = bundle[key]
         print(
-            f"  {label}: transect b_depth={s['transect_b_depth']:+.3f} "
+            f"  {desc} (b_true = {s['b_true']:.2f}): transect b_depth={s['transect_b_depth']:+.3f} "
             f"[{s['transect_ci_low']:+.3f}, {s['transect_ci_high']:+.3f}], "
             f"out-of-block b_mean={s['spatial_b_mean']:+.3f}, "
             f"RMSE uniform={s['rmse_uniform_mm']:.3f} mm vs edge={s['rmse_edge_mm']:.3f} mm "

@@ -45,7 +45,7 @@ The publication validation suite separates datum-safe evaluation, fold-isolated 
 1. **Datum-Safe Pair and Connected-Span Scoring (`src/insar_wetlands/publication_scoring.py`)**
    - Requires an explicit `Protocol` (`config/protocol.yaml`) with documented sensor datum-break windows and hourly endpoint matching without interpolation.
    - Any interferogram or connected span crossing a datum break or supplied filled truth interval is excluded (`d(t_1) = d(t_2)`).
-   - Vertical projection uses pair-specific look geometry $y_k = \Delta d_{\text{LOS},k} / u_{\text{LOS},k}$, with quarter-wave ambiguity diagnostic $|y_k - \Delta h_{\text{laser},k}| < \lambda / (4 \cdot 2 u_{\text{LOS},k})$.
+   - Vertical projection uses pair-specific look geometry $y_k = \Delta d_{\text{LOS},k} / u_{\text{LOS},k}$, with vertical quarter-wave ambiguity diagnostic $|y_k - \Delta h_{\text{laser},k}| < \lambda / 4$ in `scoring.increment_stats` (distinct from the LOS detectability label $|\Delta d_{\text{LOS},k} - \Delta h_{\text{laser},k} u_{\text{LOS},k}| < \lambda / 8$ in `temporal_fusion_x150.fit_detectability_model`).
    - Reports both native candidate support and exact common pair support across compared candidates.
 
 2. **Fold-Isolated Water-Storage Bucket and Ornstein–Uhlenbeck Surface Prior (`src/insar_wetlands/publication_prior.py`)**
@@ -62,11 +62,11 @@ The publication validation suite separates datum-safe evaluation, fold-isolated 
    - Base vertical noise $\sigma_{\text{base},k} = \sigma_{\text{LOS},y}(\Delta t_k, \text{state}_k) / u_{\text{LOS},k}$ is calibrated on stable-ground Cramer–Rao residuals outside year $y$; detectability weighting sets $\sigma_{\text{vert},k} = \sigma_{\text{base},k} / \max(p_{\text{detect},y,k}, 0.05)$ using a fold-local logistic classifier (`fit_detectability_model`).
 
 4. **Transect Hydrological Association (`src/insar_wetlands/transect_response.py`, `experiments/transect_response_x148.py`)**
-   - Tests whether referenced vertical radar increments vary with local water-table change $\Delta\text{WTD}_{u,k}$ and distance-from-border basis $z_u = 1 - \exp(-d_u / 65\text{ m})$ across radar units $u \in \{\text{P1},\dots,\text{P7},\text{P8\_P9}\}$:
+   - Tests whether referenced vertical radar increments vary with local water-table change $\Delta\text{WTD}_{u,k}$ and standardised static distance into the mat $z_u = (d_u - \bar{d}) / \sigma_d$ across the 8 radar units $u \in \{\text{P1},\dots,\text{P7},\text{P8+P9}\}$:
      $$y_{u,k} = \alpha_u + \bigl(b_0 + b_{\text{depth}} z_u\bigr)\Delta\text{WTD}_{u,k} + \varepsilon_{u,k}.$$
-   - Inference uses 2,000 joint calendar-block bootstrap draws (`joint_bootstrap`) resampled simultaneously across tracks and units.
+   - Inference uses 2,000 joint calendar-block bootstrap draws (`joint_bootstrap`) resampled simultaneously across tracks and units (the synthetic demo uses a bounded edge coordinate $1 - \exp(-d_u / 65\text{ m})$).
 
 5. **Withheld-Block Spatial Raft versus Edge-Taper Ablation (`src/insar_wetlands/spatial_raft.py`, `src/insar_wetlands/spatial_scores.py`, `experiments/spatial_edge_ablation_x149.py`)**
    - For each 5×5-cell target block $b$ and held-out year $y$, training mat cells exclude block $b$ plus a Chebyshev buffer ($1$ cell primary, $2$ cells sensitivity):
      $$\Delta \hat{h}_{k,c}^{\text{uniform}} = \Delta \hat{c}_{-b}(k), \qquad \Delta \hat{h}_{k,c}^{\text{edge}} = \Delta \hat{c}_{-b}(k)\bigl[1 + b_{-b,-y}(z_c - z_{\text{ref},-b})\bigr],$$
-     where $\Delta \hat{c}_{-b}(k)$ is the OU-smoothed out-of-block mat median increment and $b_{-b,-y}$ is fitted on out-of-block, out-of-year training pairs.
+     where $\Delta \hat{c}_{-b}(k)$ is the OU-smoothed out-of-block mat median increment, $z_c$ is the standardised distance-into-mat coordinate over the mat mask ($z_{\text{ref},-b}$ is its out-of-block training median), and $b_{-b,-y}$ is fitted on out-of-block, out-of-year training pairs.
