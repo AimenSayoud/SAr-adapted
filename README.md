@@ -1,5 +1,11 @@
 # SAr-adapted
 
+[![CI](https://github.com/AimenSayoud/SAr-adapted/actions/workflows/ci.yml/badge.svg)](https://github.com/AimenSayoud/SAr-adapted/actions/workflows/ci.yml)
+[![Interactive Showcase](https://img.shields.io/badge/Live-Interactive%20Showcase-0c6e63.svg)](https://aimensayoud.github.io/SAr-adapted/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+> **Interactive Research Showcase:** [aimensayoud.github.io/SAr-adapted](https://aimensayoud.github.io/SAr-adapted/) — explore the synthetic InSAR scoring lab, seasonal C-band regimes, and study architecture.
+
 ![Conceptual overview of radar observations, a floating peat mat, and the alignment, ground-truth comparison and evaluation workflow.](docs/assets/study-overview.svg)
 
 Sentinel-1 InSAR processing and ground-truth evaluation for a floating peatland
