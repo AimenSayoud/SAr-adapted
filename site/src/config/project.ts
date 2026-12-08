@@ -17,6 +17,12 @@ export const PROJECT: ProjectConfig = {
   ciRunUrl: 'https://github.com/AimenSayoud/SAr-adapted/actions',
   licenseLabel: 'Open Research Code (see LICENSE & CITATION.cff)',
   hasCitation: true,
+  heroMedia: {
+    src: '/screenshots/synthetic-scoring.png',
+    alt: 'SAR-adapted peatland hydrological modeling & synthetic scoring benchmark',
+    caption: 'Sentinel-1 SAR & Sentinel-2 multi-sensor peatland modeling pipeline',
+    meta: 'Rzecin Peatland · EO Research',
+  },
   theme: {
     accentLight: '#0c6e63',
     accentDark: '#38bfa8',
